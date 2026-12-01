@@ -1,0 +1,875 @@
+:root {
+  --bg: #080b11;
+  --panel: #0f1420;
+  --panel-elev: #141b2b;
+  --border: #1e293b;
+  --border-bright: #334155;
+  --text: #e2e8f0;
+  --muted: #7e8ea5;
+  --fast: #00e676;
+  --slow: #ff3b5c;
+  --purple: #c084fc;
+  --amber: #f59e0b;
+  --cyan: #38bdf8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.pw-root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 80% -20%, rgba(56, 189, 248, 0.08), transparent 45%),
+    radial-gradient(circle at 15% 110%, rgba(192, 132, 252, 0.06), transparent 45%),
+    var(--bg);
+}
+
+/* Top Bar */
+.pw-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 50px;
+  padding: 0 16px;
+  background: rgba(12, 17, 27, 0.94);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.pw-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.08em;
+}
+
+.pw-brand-mark {
+  width: 10px;
+  height: 20px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ff3b5c 0%, #f59e0b 100%);
+  box-shadow: 0 0 12px rgba(255, 59, 92, 0.45);
+}
+
+.pw-brand strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.pw-brand-tag {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.pw-session-pills {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pw-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: "JetBrains Mono", monospace;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.pw-status-pill i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.pw-status-pill.live {
+  border-color: rgba(0, 230, 118, 0.35);
+  color: var(--fast);
+}
+
+.pw-status-pill.live i {
+  background: var(--fast);
+  box-shadow: 0 0 8px var(--fast);
+}
+
+.pw-status-pill.reconnecting {
+  border-color: rgba(255, 59, 92, 0.4);
+  color: var(--slow);
+}
+
+.pw-status-pill.reconnecting i {
+  background: var(--slow);
+}
+
+.pw-info-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  font-size: 11px;
+}
+
+.pw-info-pill span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.pw-info-pill strong {
+  color: #f8fafc;
+  font-weight: 600;
+}
+
+.pw-info-pill.ref strong {
+  color: var(--purple);
+}
+
+.pw-top-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pw-top-links a {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.pw-top-links a:hover {
+  color: #f8fafc;
+  border-color: var(--border-bright);
+}
+
+/* Main Dashboard Grid */
+.pw-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 10px;
+  padding: 10px;
+}
+
+.pw-left-col {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pw-right-col {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(290px, 46%) minmax(260px, 54%);
+  gap: 10px;
+}
+
+.pw-upper-row {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 10px;
+}
+
+.pw-lower-row {
+  min-height: 0;
+  display: flex;
+}
+
+/* Generic Panel */
+.pw-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.pw-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(20, 27, 43, 0.7);
+  flex-shrink: 0;
+}
+
+.pw-panel-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #f1f5f9;
+}
+
+.pw-panel-sub {
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pw-badge {
+  font-size: 10px;
+  font-weight: 600;
+  color: #cbd5e1;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid var(--border-bright);
+}
+
+.pw-empty-note {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Timing Tower */
+.pw-tower-head {
+  display: grid;
+  grid-template-columns: 28px 1fr 32px 42px 68px 56px;
+  gap: 4px;
+  padding: 6px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 0.05em;
+}
+
+.pw-tower-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 6px;
+}
+
+.pw-tower-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28px 1fr 32px 42px 68px 56px;
+  gap: 4px;
+  align-items: center;
+  padding: 6px 5px;
+  margin-bottom: 2px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: var(--text);
+  font-size: 11.5px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.pw-tower-row:hover {
+  background: rgba(30, 41, 59, 0.55);
+}
+
+.pw-tower-row.selected {
+  background: rgba(56, 189, 248, 0.13);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.pw-pos {
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+.pw-drv {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pw-team-bar {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.pw-drv-code {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.pw-drv-num {
+  font-size: 10px;
+  color: var(--muted);
+  font-family: "JetBrains Mono", monospace;
+}
+
+.pw-tower-row .num {
+  text-align: right;
+}
+
+.fast {
+  color: var(--fast);
+}
+
+.slow {
+  color: var(--slow);
+}
+
+.purple {
+  color: var(--purple);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Track Map */
+.pw-sector-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+  font-family: "JetBrains Mono", monospace;
+  color: var(--muted);
+}
+
+.pw-sector-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pw-sector-legend i {
+  width: 8px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.pw-track-canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.pw-track-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* Live Cockpit & Delta Panel */
+.pw-driver-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.pw-team-pill {
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+}
+
+.pw-cockpit-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pw-drs-badge {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--border-bright);
+  color: #64748b;
+}
+
+.pw-drs-badge.active {
+  background: rgba(0, 230, 118, 0.2);
+  border-color: var(--fast);
+  color: var(--fast);
+  box-shadow: 0 0 10px rgba(0, 230, 118, 0.35);
+}
+
+.pw-delta-card {
+  margin: 10px 12px 8px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: var(--panel-elev);
+  border: 1px solid var(--border-bright);
+}
+
+.pw-delta-card.fast {
+  border-color: rgba(0, 230, 118, 0.45);
+  background: linear-gradient(90deg, rgba(0, 230, 118, 0.08), rgba(20, 27, 43, 0.9) 55%);
+}
+
+.pw-delta-card.slow {
+  border-color: rgba(255, 59, 92, 0.45);
+  background: linear-gradient(90deg, rgba(255, 59, 92, 0.08), rgba(20, 27, 43, 0.9) 55%);
+}
+
+.pw-delta-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.pw-delta-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.pw-delta-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border-bright);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pw-delta-toggle button {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+.pw-delta-toggle button.active {
+  background: #25324a;
+  color: #f8fafc;
+}
+
+.pw-delta-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pw-delta-value {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.pw-delta-value small {
+  font-size: 14px;
+  margin-left: 3px;
+  opacity: 0.75;
+}
+
+.pw-delta-card.fast .pw-delta-value {
+  color: var(--fast);
+}
+
+.pw-delta-card.slow .pw-delta-value {
+  color: var(--slow);
+}
+
+.pw-delta-times {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 12px;
+  text-align: right;
+}
+
+.pw-delta-times span {
+  display: block;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.pw-delta-times strong {
+  font-size: 12px;
+  color: #f1f5f9;
+}
+
+.pw-delta-bar-track {
+  margin-top: 8px;
+  height: 7px;
+  border-radius: 4px;
+  background: #0b0f18;
+  display: grid;
+  grid-template-columns: 1fr 2px 1fr;
+  overflow: hidden;
+}
+
+.pw-delta-bar-half {
+  display: flex;
+  align-items: center;
+}
+
+.pw-delta-bar-half.left {
+  justify-content: flex-end;
+}
+
+.pw-delta-bar-half.right {
+  justify-content: flex-start;
+}
+
+.pw-delta-bar-center {
+  background: #64748b;
+}
+
+.pw-delta-bar-fill {
+  height: 100%;
+  transition: width 0.06s linear;
+}
+
+.pw-delta-bar-fill.fast {
+  background: var(--fast);
+}
+
+.pw-delta-bar-fill.slow {
+  background: var(--slow);
+}
+
+/* Telemetry Cluster + Tire Heatmap */
+.pw-cockpit-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 8px;
+  padding: 0 12px 10px;
+}
+
+.pw-telemetry-cluster {
+  min-width: 0;
+  background: var(--panel-elev);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pw-shift-lights {
+  display: grid;
+  grid-template-columns: repeat(15, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.pw-led {
+  height: 7px;
+  border-radius: 3px;
+  background: #1b2333;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.pw-led.g.on {
+  background: var(--fast);
+  box-shadow: 0 0 8px var(--fast);
+}
+
+.pw-led.r.on {
+  background: var(--slow);
+  box-shadow: 0 0 8px var(--slow);
+}
+
+.pw-led.p.on {
+  background: var(--purple);
+  box-shadow: 0 0 8px var(--purple);
+}
+
+.pw-cluster-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 1;
+}
+
+.pw-gear-box {
+  width: 58px;
+  height: 76px;
+  border-radius: 6px;
+  background: #0b0f18;
+  border: 1px solid var(--border-bright);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.pw-gear-val {
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1;
+  color: #f8fafc;
+}
+
+.pw-mini-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.pw-speed-rpm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pw-big-num {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #f8fafc;
+}
+
+.pw-big-num small,
+.pw-med-num small {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.pw-med-num {
+  font-size: 15px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.pw-pedals {
+  display: flex;
+  gap: 8px;
+  height: 82px;
+}
+
+.pw-pedal-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pw-pedal-track {
+  width: 14px;
+  flex: 1;
+  border-radius: 3px;
+  background: #0b0f18;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.pw-pedal-fill {
+  width: 100%;
+  transition: height 0.05s linear;
+}
+
+.pw-pedal-fill.thr {
+  background: var(--fast);
+}
+
+.pw-pedal-fill.brk {
+  background: var(--slow);
+}
+
+.pw-pedal-pct {
+  font-size: 9px;
+  color: #cbd5e1;
+}
+
+.pw-steer-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.pw-steer-svg {
+  width: 48px;
+  height: 48px;
+  transition: transform 0.05s linear;
+}
+
+/* 4-Tire Heatmap */
+.pw-tires-box {
+  min-width: 0;
+  background: var(--panel-elev);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 8px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pw-tires-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+.pw-tires-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr auto 1fr;
+  gap: 6px;
+  align-items: center;
+}
+
+.pw-chassis-mid {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+}
+
+.pw-chassis-svg {
+  width: 68px;
+  height: 30px;
+}
+
+.pw-tire-cell {
+  border: 1px solid var(--border-bright);
+  border-radius: 6px;
+  padding: 4px 7px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.pw-tire-pos {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.pw-tire-cell strong {
+  font-size: 13px;
+  color: #f8fafc;
+}
+
+.pw-tire-tag {
+  font-size: 8.5px;
+  font-weight: 700;
+  font-family: "JetBrains Mono", monospace;
+}
+
+/* Distance Telemetry Charts */
+.pw-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 10.5px;
+  font-family: "JetBrains Mono", monospace;
+  color: #cbd5e1;
+}
+
+.pw-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pw-chart-legend i.solid {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.pw-chart-legend i.dashed {
+  width: 14px;
+  height: 0;
+  border-top: 2px dashed rgba(192, 132, 252, 0.85);
+}
+
+.pw-echarts-host {
+  flex: 1;
+  min-height: 220px;
+  width: 100%;
+}
+
+/* Responsive fallback for smaller viewports */
+@media (max-width: 1180px) {
+  .pw-root {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+  }
+  .pw-layout {
+    grid-template-columns: 1fr;
+  }
+  .pw-upper-row {
+    grid-template-columns: 1fr;
+  }
+  .pw-right-col {
+    grid-template-rows: auto 420px;
+  }
+  .pw-tower-list {
+    max-height: 240px;
+  }
+  .pw-track-canvas-wrap {
+    height: 320px;
+  }
+}
