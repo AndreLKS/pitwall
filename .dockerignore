@@ -1,0 +1,8 @@
+.git
+bin/
+data/
+.fastf1-cache/
+web/node_modules/
+web/dist/
+*.exe
+*.log

@@ -1,0 +1,22 @@
+# Binaries and build artifacts
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Telemetry datasets and FastF1 cache
+data/
+.fastf1-cache/
+
+# Frontend
+web/node_modules/
+web/dist/
+
+# Environment & IDE
+.env
+.vscode/
+.idea/
+*.log
