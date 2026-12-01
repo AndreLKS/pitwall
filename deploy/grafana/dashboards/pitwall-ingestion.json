@@ -1,0 +1,128 @@
+{
+  "id": null,
+  "uid": "pitwall-ingestion",
+  "title": "PitWall — Telemetry Pipeline & Engineering Metrics",
+  "tags": ["pitwall", "telemetry", "udp", "nats", "questdb"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "2s",
+  "time": { "from": "now-5m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Pipeline Throughput (pkt/s)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "rate(pitwall_udp_packets_received_total[10s])",
+          "legendFormat": "UDP Received"
+        },
+        {
+          "expr": "rate(pitwall_udp_packets_published_total[10s])",
+          "legendFormat": "NATS Published"
+        },
+        {
+          "expr": "rate(pitwall_engine_packets_processed_total[10s])",
+          "legendFormat": "Track Engine (Hot Path)"
+        },
+        {
+          "expr": "rate(pitwall_cold_packets_written_total[10s])",
+          "legendFormat": "QuestDB Written (Cold Path)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Packet Drops & Write Errors",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "rate(pitwall_udp_packets_dropped_total[10s])",
+          "legendFormat": "UDP Drop ({{reason}})"
+        },
+        {
+          "expr": "rate(pitwall_cold_write_errors_total[10s])",
+          "legendFormat": "QuestDB Write Errors"
+        },
+        {
+          "expr": "rate(pitwall_engine_ws_dropped_messages_total[10s])",
+          "legendFormat": "WS Slow-Client Drops"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "UDP Ingestor Latency (p50 / p95 / p99)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(pitwall_udp_ingest_duration_seconds_bucket[30s])) by (le))",
+          "legendFormat": "Ingest p50"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(pitwall_udp_ingest_duration_seconds_bucket[30s])) by (le))",
+          "legendFormat": "Ingest p95"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(pitwall_udp_ingest_duration_seconds_bucket[30s])) by (le))",
+          "legendFormat": "Ingest p99"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Track Engine Processing Latency (p50 / p99)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(pitwall_engine_process_duration_seconds_bucket[30s])) by (le))",
+          "legendFormat": "Engine p50"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(pitwall_engine_process_duration_seconds_bucket[30s])) by (le))",
+          "legendFormat": "Engine p99"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "QuestDB Cold-Path Batch Commit Latency (p95)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(pitwall_cold_batch_write_duration_seconds_bucket[30s])) by (le))",
+          "legendFormat": "QuestDB Batch p95"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Active WebSocket Clients, Cars & Laps",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "expr": "pitwall_engine_ws_connections_active",
+          "legendFormat": "WS Clients"
+        },
+        {
+          "expr": "pitwall_engine_active_cars",
+          "legendFormat": "Active Cars"
+        },
+        {
+          "expr": "pitwall_engine_laps_completed_total",
+          "legendFormat": "Laps Completed"
+        }
+      ]
+    }
+  ]
+}

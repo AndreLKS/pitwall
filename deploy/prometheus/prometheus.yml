@@ -1,0 +1,28 @@
+global:
+  scrape_interval: 2s
+  evaluation_interval: 2s
+
+scrape_configs:
+  - job_name: "pitwall-udp-ingestor"
+    static_configs:
+      - targets: ["udp-ingestor:9101"]
+        labels:
+          service: "udp-ingestor"
+
+  - job_name: "pitwall-track-engine"
+    static_configs:
+      - targets: ["track-engine:9102"]
+        labels:
+          service: "track-engine"
+
+  - job_name: "pitwall-cold-writer"
+    static_configs:
+      - targets: ["cold-writer:9103"]
+        labels:
+          service: "cold-writer"
+
+  - job_name: "questdb"
+    static_configs:
+      - targets: ["questdb:9003"]
+        labels:
+          service: "questdb"

@@ -1,0 +1,186 @@
+services:
+  nats:
+    image: nats:2.10-alpine
+    container_name: pitwall-nats
+    command: ["-js", "-m", "8222", "-sd", "/data"]
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    volumes:
+      - nats-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  questdb:
+    image: questdb/questdb:latest
+    container_name: pitwall-questdb
+    environment:
+      - QDB_METRICS_ENABLED=true
+    ports:
+      - "9000:9000"   # Web Console & HTTP REST/ILP
+      - "9009:9009"   # ILP TCP ingestion
+      - "8812:8812"   # PostgreSQL wire protocol
+      - "9003:9003"   # Health & Prometheus metrics
+    volumes:
+      - questdb-data:/var/lib/questdb
+    restart: unless-stopped
+
+  udp-ingestor:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE: udp-ingestor
+    container_name: pitwall-udp-ingestor
+    depends_on:
+      nats:
+        condition: service_healthy
+    environment:
+      - UDP_ADDR=:20777
+      - NATS_URL=nats://nats:4222
+      - SESSION_ID=interlagos_2023
+      - METRICS_ADDR=:9101
+      - DECODER_ADAPTER=native
+      - WORKERS=4
+      - QUEUE_SIZE=16384
+      - UDP_READ_BUFFER_BYTES=4194304
+    ports:
+      - "20777:20777/udp"
+      - "9101:9101"
+    restart: unless-stopped
+
+  cold-writer:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE: cold-writer
+    container_name: pitwall-cold-writer
+    depends_on:
+      nats:
+        condition: service_healthy
+      questdb:
+        condition: service_started
+    environment:
+      - NATS_URL=nats://nats:4222
+      - QUESTDB_HTTP_URL=http://questdb:9000
+      - QUESTDB_TABLE=race_telemetry
+      - NATS_CONSUMER=cold-writer
+      - BATCH_SIZE=1000
+      - FLUSH_MS=250
+      - METRICS_ADDR=:9103
+    ports:
+      - "9103:9103"
+    restart: unless-stopped
+
+  track-engine:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE: track-engine
+    container_name: pitwall-track-engine
+    depends_on:
+      nats:
+        condition: service_healthy
+    environment:
+      - NATS_URL=nats://nats:4222
+      - SESSION_ID=interlagos_2023
+      - HTTP_ADDR=:8080
+      - METRICS_ADDR=:9102
+      - UI_HZ=20
+    ports:
+      - "8080:8080"
+      - "9102:9102"
+    restart: unless-stopped
+
+  pitwall-ui:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+    container_name: pitwall-ui
+    depends_on:
+      - track-engine
+    ports:
+      - "5173:80"
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: pitwall-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.enable-lifecycle"
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: pitwall-grafana
+    depends_on:
+      - prometheus
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=pitwall
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    restart: unless-stopped
+
+  fastf1-fetcher:
+    build:
+      context: ../scripts
+      dockerfile: Dockerfile.fastf1
+    profiles: ["tools"]
+    volumes:
+      - ../data:/data
+      - ../.fastf1-cache:/cache
+    environment:
+      - FASTF1_CACHE_DIR=/cache
+      - F1_USERNAME=${F1_USERNAME:-}
+      - F1_PASSWORD=${F1_PASSWORD:-}
+
+  pitwall-bench:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.service
+      args:
+        SERVICE: pitwall-bench
+    profiles: ["tools"]
+    depends_on:
+      - udp-ingestor
+      - track-engine
+      - cold-writer
+      - pitwall-ui
+    command:
+      - "--udp-target=udp-ingestor:20777"
+      - "--ws-url=ws://pitwall-ui:80/ws"
+      - "--ingestor-metrics=http://udp-ingestor:9101/metrics"
+      - "--engine-metrics=http://track-engine:9102/metrics"
+      - "--cold-metrics=http://cold-writer:9103/metrics"
+      - "--cars=20"
+      - "--hz=100"
+      - "--duration=30s"
+      - "--warmup=2s"
+
+volumes:
+  nats-data:
+  questdb-data:
+  prometheus-data:
+  grafana-data:
